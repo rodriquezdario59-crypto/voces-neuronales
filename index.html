@@ -101,7 +101,9 @@
     <span class="config-toggle" onclick="toggleWorker()">⚙ Cambiar URL del Worker</span>
     <div id="workerBox" style="display:none;">
       <label for="workerUrl">URL de tu Cloudflare Worker:</label>
-      <input type="text" id="workerUrl" value="https://workers.dev" />
+            
+      <input type="text" id="workerUrl" />
+      <script>document.getElementById("workerUrl").value = "https://" + "voces." + "rodriquezdario59." + "workers.dev";</script>
     </div>
 
     <label for="voiceSelect">Selecciona la voz neuronal:</label>
