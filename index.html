@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estudio de Voces Neuronales IA</title>
+  <title>Estudio de Voces Neuronales y Clonación IA</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -12,6 +12,7 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -31,20 +32,42 @@
       padding: 20px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.4);
     }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--accent); }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; color: var(--accent); }
+    p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #0d131d;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #06121e; }
+    .tab-btn.active.clone-tab { background: var(--purple); color: #ffffff; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    textarea, select, input[type="text"] {
+    textarea, select, input[type="text"], input[type="file"] {
       width: 100%;
       background: #0d131d;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-bottom: 14px;
     }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    textarea { min-height: 135px; resize: vertical; line-height: 1.5; }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -59,29 +82,25 @@
       padding: 10px 12px;
     }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    button {
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    button.action-btn {
       flex: 1;
       min-width: 140px;
       padding: 13px 16px;
       border: none;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
     }
     .btn-primary { background: var(--accent); color: #06121e; }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-primary:disabled { opacity: 0.5; cursor: wait; }
+    .btn-clone { background: var(--purple); color: #ffffff; }
+    .btn-rec { background: #dc2626; color: #ffffff; }
+    .btn-primary:disabled, .btn-clone:disabled { opacity: 0.5; cursor: wait; }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
-    audio { width: 100%; margin-top: 16px; border-radius: 8px; }
+    audio { width: 100%; margin-top: 14px; border-radius: 8px; }
     .status { margin-top: 10px; font-size: 0.88rem; color: var(--accent); min-height: 20px; }
     .config-toggle {
       font-size: 0.8rem;
@@ -91,82 +110,123 @@
       margin-bottom: 10px;
       display: inline-block;
     }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Estudio de Voces Neuronales IA</h1>
-    <p class="sub">Motor Deepgram Aura-2 en español · Hombres, Mujeres y Niños/Juveniles con descarga MP3.</p>
+    <p class="sub">Síntesis neuronal en español y clonación de voz con motor Fish Audio S2-Pro.</p>
 
-    <span class="config-toggle" onclick="toggleWorker()">⚙ Cambiar URL del Worker</span>
+    <span class="config-toggle" onclick="toggleWorker()">⚙ Ver URL del Worker</span>
     <div id="workerBox" style="display:none;">
       <label for="workerUrl">URL de tu Cloudflare Worker:</label>
-            
       <input type="text" id="workerUrl" />
       <script>document.getElementById("workerUrl").value = "https://" + "voces." + "rodriquezdario59." + "workers.dev";</script>
     </div>
 
-    <label for="voiceSelect">Selecciona la voz neuronal:</label>
-    <select id="voiceSelect" onchange="applyPreset()">
-      <optgroup label="👦👧 Niños y Voces Juveniles">
-        <option value="estrella" data-pitch="1.22" data-rate="1.05">👧 Estrella (Niña / Juvenil - México)</option>
-        <option value="diana" data-pitch="1.18" data-rate="1.03">👧 Diana (Juvenil suave - España)</option>
-        <option value="javier" data-pitch="1.24" data-rate="1.04">👦 Javier (Niño / Chico joven - México)</option>
-      </optgroup>
-      <optgroup label="👨 Voces de Hombres">
-        <option value="alvaro" data-pitch="1.0" data-rate="1.0" selected>👨 Álvaro (Hombre narrador - España)</option>
-        <option value="nestor" data-pitch="1.0" data-rate="1.0">👨 Néstor (Hombre profundo - España)</option>
-        <option value="javier" data-pitch="1.0" data-rate="1.0">👨 Javier (Hombre natural - México)</option>
-        <option value="aquila" data-pitch="1.0" data-rate="1.0">👨 Áquila (Hombre cálido - Latinoamérica)</option>
-        <option value="sirio" data-pitch="1.0" data-rate="1.0">👨 Sirio (Hombre locutor - Latinoamérica)</option>
-      </optgroup>
-      <optgroup label="👩 Voces de Mujeres">
-        <option value="celeste" data-pitch="1.0" data-rate="1.0">👩 Celeste (Mujer cálida - Colombia)</option>
-        <option value="estrella" data-pitch="1.0" data-rate="1.0">👩 Estrella (Mujer clara - México)</option>
-        <option value="carina" data-pitch="1.0" data-rate="1.0">👩 Carina (Mujer expresiva - España)</option>
-        <option value="diana" data-pitch="1.0" data-rate="1.0">👩 Diana (Mujer elegante - España)</option>
-        <option value="selena" data-pitch="1.0" data-rate="1.0">👩 Selena (Mujer juvenil - Latinoamérica)</option>
-      </optgroup>
-    </select>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabTtsBtn" onclick="switchTab('tts')">🎙 Voces Neuronales</button>
+      <button class="tab-btn clone-tab" id="tabCloneBtn" onclick="switchTab('clone')">🧬 Clonar Voz</button>
+    </div>
+    <!-- SECCIÓN 1: VOCES NEURONALES -->
+    <div id="panelTts">
+      <label for="voiceSelect">Selecciona la voz neuronal:</label>
+      <select id="voiceSelect" onchange="applyPreset()">
+        <optgroup label="👦👧 Niños y Voces Juveniles">
+          <option value="estrella" data-pitch="1.22" data-rate="1.05">👧 Estrella (Niña / Juvenil - México)</option>
+          <option value="diana" data-pitch="1.18" data-rate="1.03">👧 Diana (Juvenil suave - España)</option>
+          <option value="javier" data-pitch="1.24" data-rate="1.04">👦 Javier (Niño / Chico joven - México)</option>
+        </optgroup>
+        <optgroup label="👨 Voces de Hombres">
+          <option value="alvaro" data-pitch="1.0" data-rate="1.0" selected>👨 Álvaro (Hombre narrador - España)</option>
+          <option value="nestor" data-pitch="1.0" data-rate="1.0">👨 Néstor (Hombre profundo - España)</option>
+          <option value="javier" data-pitch="1.0" data-rate="1.0">👨 Javier (Hombre natural - México)</option>
+          <option value="aquila" data-pitch="1.0" data-rate="1.0">👨 Áquila (Hombre cálido - Latinoamérica)</option>
+          <option value="sirio" data-pitch="1.0" data-rate="1.0">👨 Sirio (Hombre locutor - Latinoamérica)</option>
+        </optgroup>
+        <optgroup label="👩 Voces de Mujeres">
+          <option value="celeste" data-pitch="1.0" data-rate="1.0">👩 Celeste (Mujer cálida - Colombia)</option>
+          <option value="estrella" data-pitch="1.0" data-rate="1.0">👩 Estrella (Mujer clara - México)</option>
+          <option value="carina" data-pitch="1.0" data-rate="1.0">👩 Carina (Mujer expresiva - España)</option>
+          <option value="diana" data-pitch="1.0" data-rate="1.0">👩 Diana (Mujer elegante - España)</option>
+          <option value="selena" data-pitch="1.0" data-rate="1.0">👩 Selena (Mujer juvenil - Latinoamérica)</option>
+        </optgroup>
+      </select>
 
-    <label for="textInput">Escribe o pega el texto para narrar:</label>
-    <textarea id="textInput" placeholder="Escribe aquí tu texto...">Hola, bienvenido a nuestro estudio de voces neuronales reales. Elige una voz de hombre, mujer o niño y descarga el audio en formato MP3.</textarea>
+      <label for="textInput">Escribe o pega el texto para narrar:</label>
+      <textarea id="textInput" placeholder="Escribe aquí tu texto...">Hola, bienvenido a nuestro estudio de voces neuronales reales. Elige una voz de hombre, mujer o niño y descarga el audio en formato MP3.</textarea>
 
-    <div class="grid">
-      <div class="slider-box">
-        <label>Velocidad de reproducción: <span id="rateVal">1.00x</span></label>
-        <input type="range" id="rateRange" min="0.70" max="1.40" step="0.02" value="1.00" oninput="updatePlayback()" />
+      <div class="grid">
+        <div class="slider-box">
+          <label>Velocidad de reproducción: <span id="rateVal">1.00x</span></label>
+          <input type="range" id="rateRange" min="0.70" max="1.40" step="0.02" value="1.00" oninput="updatePlayback()" />
+        </div>
+        <div class="slider-box">
+          <label>Tono infantil / grave: <span id="pitchVal">1.00x</span></label>
+          <input type="range" id="pitchRange" min="0.80" max="1.30" step="0.02" value="1.00" oninput="updatePlayback()" />
+        </div>
       </div>
-      <div class="slider-box">
-        <label>Tono infantil / grave: <span id="pitchVal">1.00x</span></label>
-        <input type="range" id="pitchRange" min="0.80" max="1.30" step="0.02" value="1.00" oninput="updatePlayback()" />
+
+      <div class="actions">
+        <button class="action-btn btn-primary" id="btnGenerate" onclick="generateVoice()">▶ Generar y Escuchar</button>
+        <button class="action-btn btn-secondary" id="btnDownload" onclick="downloadAudio()" disabled>⬇ Descargar MP3</button>
       </div>
+
+      <div class="status" id="statusMsg"></div>
+      <audio id="audioPlayer" controls></audio>
     </div>
 
-    <div class="actions">
-      <button class="btn-primary" id="btnGenerate" onclick="generateVoice()">▶ Generar y Escuchar</button>
-      <button class="btn-secondary" id="btnDownload" onclick="downloadAudio()" disabled>⬇ Descargar MP3</button>
-    </div>
+    <!-- SECCIÓN 2: CLONACIÓN DE VOZ -->
+    <div id="panelClone" class="hidden">
+      <label>1. Sube un audio de muestra (10 a 30 seg) o graba con micrófono:</label>
+      <input type="file" id="sampleFile" accept="audio/*" onchange="onFilePicked()" />
 
-    <div class="status" id="statusMsg"></div>
-    <audio id="audioPlayer" controls></audio>
+      <div class="actions" style="margin-bottom: 12px;">
+        <button class="action-btn btn-secondary" id="btnRecord" onclick="toggleRecording()">🎙 Grabar muestra con micrófono</button>
+      </div>
+      <audio id="samplePreview" controls class="hidden"></audio>
+
+      <label for="refTextInput" style="margin-top: 10px;">2. ¿Qué dice exactamente el audio de muestra? (Mejora la pronunciación):</label>
+      <input type="text" id="refTextInput" placeholder="Ej: Hola, esta es mi voz grabada para hacer una prueba..." />
+
+      <label for="cloneTextInput">3. Texto nuevo que dirá la voz clonada:</label>
+      <textarea id="cloneTextInput" placeholder="Escribe aquí lo que quieres que diga la voz clonada en español..."></textarea>
+
+      <div class="actions">
+        <button class="action-btn btn-clone" id="btnClone" onclick="cloneVoice()">🧬 Clonar y Generar Voz</button>
+        <button class="action-btn btn-secondary" id="btnDownloadClone" onclick="downloadClonedAudio()" disabled>⬇ Descargar MP3</button>
+      </div>
+
+      <div class="status" id="cloneStatus" style="color: #c084fc;"></div>
+      <audio id="clonePlayer" controls></audio>
+    </div>
   </div>
-
   <script>
     let currentBlobUrl = null;
+    let clonedBlobUrl = null;
+    let recordedBlob = null;
+    let mediaRecorder = null;
+    let recordChunks = [];
 
     function toggleWorker() {
       const box = document.getElementById("workerBox");
       box.style.display = box.style.display === "none" ? "block" : "none";
     }
 
+    function switchTab(tab) {
+      const isTts = tab === "tts";
+      document.getElementById("panelTts").classList.toggle("hidden", !isTts);
+      document.getElementById("panelClone").classList.toggle("hidden", isTts);
+      document.getElementById("tabTtsBtn").classList.toggle("active", isTts);
+      document.getElementById("tabCloneBtn").classList.toggle("active", !isTts);
+    }
+
     function applyPreset() {
       const select = document.getElementById("voiceSelect");
       const opt = select.options[select.selectedIndex];
-      const pitch = opt.getAttribute("data-pitch") || "1.00";
-      const rate = opt.getAttribute("data-rate") || "1.00";
-      document.getElementById("pitchRange").value = pitch;
-      document.getElementById("rateRange").value = rate;
+      document.getElementById("pitchRange").value = opt.getAttribute("data-pitch") || "1.00";
+      document.getElementById("rateRange").value = opt.getAttribute("data-rate") || "1.00";
       updatePlayback();
     }
 
@@ -188,10 +248,7 @@
       const voice = document.getElementById("voiceSelect").value;
       const worker = document.getElementById("workerUrl").value.trim().replace(/\/$/, "");
 
-      if (!text) {
-        alert("Escribe algún texto primero.");
-        return;
-      }
+      if (!text) return alert("Escribe algún texto primero.");
 
       const btnGen = document.getElementById("btnGenerate");
       const btnDown = document.getElementById("btnDownload");
@@ -205,11 +262,7 @@
       try {
         const endpoint = `${worker}?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(voice)}`;
         const response = await fetch(endpoint);
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(errText || ("Error HTTP " + response.status));
-        }
+        if (!response.ok) throw new Error(await response.text() || ("Error HTTP " + response.status));
 
         const blob = await response.blob();
         if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
@@ -234,6 +287,112 @@
       const a = document.createElement("a");
       a.href = currentBlobUrl;
       a.download = `voz_${voice}_${Date.now()}.mp3`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function onFilePicked() {
+      const file = document.getElementById("sampleFile").files[0];
+      if (!file) return;
+      recordedBlob = null;
+      const preview = document.getElementById("samplePreview");
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById("btnRecord");
+      const preview = document.getElementById("samplePreview");
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.textContent = "🎙 Grabar muestra con micrófono";
+        btn.classList.remove("btn-rec");
+        btn.classList.add("btn-secondary");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(recordChunks, { type: "audio/webm" });
+          document.getElementById("sampleFile").value = "";
+          preview.src = URL.createObjectURL(recordedBlob);
+          preview.classList.remove("hidden");
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        btn.textContent = "⏹ Detener grabación (habla 10-15 seg)";
+        btn.classList.remove("btn-secondary");
+        btn.classList.add("btn-rec");
+      } catch (err) {
+        alert("No se pudo acceder al micrófono: " + err.message);
+      }
+    }
+    async function cloneVoice() {
+      const fileInput = document.getElementById("sampleFile").files[0];
+      const sampleAudio = recordedBlob || fileInput;
+      const text = document.getElementById("cloneTextInput").value.trim();
+      const refText = document.getElementById("refTextInput").value.trim();
+      const worker = document.getElementById("workerUrl").value.trim().replace(/\/$/, "");
+
+      if (!sampleAudio) return alert("Sube un audio de muestra o graba uno con el micrófono.");
+      if (!text) return alert("Escribe el texto que dirá la voz clonada.");
+
+      const btnClone = document.getElementById("btnClone");
+      const btnDown = document.getElementById("btnDownloadClone");
+      const status = document.getElementById("cloneStatus");
+      const player = document.getElementById("clonePlayer");
+
+      btnClone.disabled = true;
+      btnDown.disabled = true;
+      status.textContent = "Clonando voz con Fish Audio S2-Pro...";
+
+      try {
+        const formData = new FormData();
+        formData.append("audio", sampleAudio, fileInput ? fileInput.name : "grabacion.webm");
+        formData.append("text", text);
+        if (refText) formData.append("refText", refText);
+
+        const response = await fetch(`${worker}/clone`, {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error(await response.text() || ("Error HTTP " + response.status));
+        }
+
+        const blob = await response.blob();
+        if (clonedBlobUrl) URL.revokeObjectURL(clonedBlobUrl);
+        clonedBlobUrl = URL.createObjectURL(blob);
+
+        player.src = clonedBlobUrl;
+        await player.play();
+
+        btnDown.disabled = false;
+        status.textContent = "✓ ¡Voz clonada lista para escuchar o descargar!";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btnClone.disabled = false;
+      }
+    }
+
+    function downloadClonedAudio() {
+      if (!clonedBlobUrl) return;
+      const a = document.createElement("a");
+      a.href = clonedBlobUrl;
+      a.download = `voz_clonada_${Date.now()}.mp3`;
       document.body.appendChild(a);
       a.click();
       a.remove();
